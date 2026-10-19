@@ -80,6 +80,13 @@ impl axum::response::IntoResponse for SurveySurveyRestrictUserError {
 // Route Configuration
 // =============================================================================
 
+/// The permissions this entity's generic routes require: `survey_survey_restrict_user:<action>` for `read`, `create`,
+/// `update`, `delete`, `restore` and `purge`, with any rename the schema's `requires:` declares.
+pub fn survey_survey_restrict_user_permissions() -> backbone_core::http::CrudPermissions {
+    backbone_core::http::CrudPermissions::new("survey_survey_restrict_user")
+        .in_module("survey")
+}
+
 /// Create Axum router with all 16 Backbone endpoints for SurveySurveyRestrictUser.
 ///
 /// # Routes
@@ -109,21 +116,23 @@ impl axum::response::IntoResponse for SurveySurveyRestrictUserError {
 /// let router = create_survey_survey_restrict_user_routes(service);
 /// ```
 pub fn create_survey_survey_restrict_user_routes(service: Arc<SurveySurveyRestrictUserService>) -> Router {
-    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::routes(
+    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::routes_guarded(
         service,
         "/survey_survey_restrict_users",
+        survey_survey_restrict_user_permissions(),
     )
 }
 
 /// Create Axum router with only the read (GET) endpoints for SurveySurveyRestrictUser.
 ///
-/// Safe for public, unauthenticated exposure (e.g., reference data).
+/// Each route requires the entity's `read` permission, so it needs an authenticated caller.
 /// Mutations must be served separately via `create_survey_survey_restrict_user_write_routes`,
 /// typically wrapped in an auth middleware layer.
 pub fn create_survey_survey_restrict_user_read_routes(service: Arc<SurveySurveyRestrictUserService>) -> Router {
-    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::read_routes(
+    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::read_routes_guarded(
         service,
         "/survey_survey_restrict_users",
+        survey_survey_restrict_user_permissions(),
     )
 }
 
@@ -139,9 +148,10 @@ pub fn create_survey_survey_restrict_user_read_routes(service: Arc<SurveySurveyR
 /// service (e.g. a command router over its domain engine), serve THAT instead
 /// for any mutation that must respect domain rules.
 pub fn create_survey_survey_restrict_user_write_routes(service: Arc<SurveySurveyRestrictUserService>) -> Router {
-    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::write_routes(
+    BackboneCrudHandler::<SurveySurveyRestrictUserService, SurveySurveyRestrictUser, CreateSurveySurveyRestrictUserDto, UpdateSurveySurveyRestrictUserDto, SurveySurveyRestrictUserResponseDto>::write_routes_guarded(
         service,
         "/survey_survey_restrict_users",
+        survey_survey_restrict_user_permissions(),
     )
 }
 

@@ -34,9 +34,10 @@ pub struct CreateQuestionDto {
     #[serde(alias = "survey_id")]
     pub survey_id: Uuid,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
+    #[serde(default = "default_create_question_sequence")]
     pub sequence: i32,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_page")]
+    #[serde(default, alias = "is_page")]
     pub is_page: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "question_type")]
     pub question_type: Option<SurveyQuestionType>,
@@ -49,10 +50,10 @@ pub struct CreateQuestionDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "background_image")]
     pub background_image: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "random_questions_count")]
+    #[serde(default = "default_create_question_random_questions_count", alias = "random_questions_count")]
     pub random_questions_count: i32,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_scored_question")]
+    #[serde(default, alias = "is_scored_question")]
     pub is_scored_question: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "answer_numerical_box")]
     pub answer_numerical_box: Option<f64>,
@@ -61,21 +62,21 @@ pub struct CreateQuestionDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "answer_datetime")]
     pub answer_datetime: Option<DateTime<Utc>>,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "answer_score")]
+    #[serde(default, alias = "answer_score")]
     pub answer_score: f64,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "save_as_email")]
+    #[serde(default, alias = "save_as_email")]
     pub save_as_email: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "save_as_nickname")]
+    #[serde(default, alias = "save_as_nickname")]
     pub save_as_nickname: bool,
-    #[serde(alias = "matrix_subtype")]
+    #[serde(default = "default_create_question_matrix_subtype", alias = "matrix_subtype")]
     pub matrix_subtype: SurveyMatrixSubtype,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "scale_min")]
+    #[serde(default, alias = "scale_min")]
     pub scale_min: i32,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "scale_max")]
+    #[serde(default = "default_create_question_scale_max", alias = "scale_max")]
     pub scale_max: i32,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "scale_min_label")]
     pub scale_min_label: Option<String>,
@@ -84,32 +85,32 @@ pub struct CreateQuestionDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "scale_max_label")]
     pub scale_max_label: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_time_limited")]
+    #[serde(default, alias = "is_time_limited")]
     pub is_time_limited: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "time_limit")]
     pub time_limit: Option<i32>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_time_customized")]
+    #[serde(default, alias = "is_time_customized")]
     pub is_time_customized: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "comments_allowed")]
+    #[serde(default, alias = "comments_allowed")]
     pub comments_allowed: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "comments_message")]
     pub comments_message: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "comment_count_as_answer")]
+    #[serde(default, alias = "comment_count_as_answer")]
     pub comment_count_as_answer: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "validation_required")]
+    #[serde(default, alias = "validation_required")]
     pub validation_required: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "validation_email")]
+    #[serde(default, alias = "validation_email")]
     pub validation_email: bool,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "validation_length_min")]
+    #[serde(default, alias = "validation_length_min")]
     pub validation_length_min: i32,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "validation_length_max")]
+    #[serde(default, alias = "validation_length_max")]
     pub validation_length_max: i32,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "validation_min_float_value")]
     pub validation_min_float_value: Option<f64>,
@@ -128,10 +129,26 @@ pub struct CreateQuestionDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "constr_error_msg")]
     pub constr_error_msg: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "constr_mandatory")]
+    #[serde(default, alias = "constr_mandatory")]
     pub constr_mandatory: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "page_id")]
     pub page_id: Option<Uuid>,
+}
+
+fn default_create_question_sequence() -> i32 {
+    10
+}
+
+fn default_create_question_random_questions_count() -> i32 {
+    1
+}
+
+fn default_create_question_matrix_subtype() -> SurveyMatrixSubtype {
+    SurveyMatrixSubtype::Simple
+}
+
+fn default_create_question_scale_max() -> i32 {
+    10
 }
 
 // =============================================================================
@@ -271,29 +288,29 @@ pub struct PatchQuestionDto {
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_page")]
     pub is_page: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "question_type")]
-    pub question_type: Option<SurveyQuestionType>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "question_type")]
+    pub question_type: Option<Option<SurveyQuestionType>>,
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "question_placeholder")]
-    pub question_placeholder: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "background_image")]
-    pub background_image: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub description: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "question_placeholder")]
+    pub question_placeholder: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "background_image")]
+    pub background_image: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "random_questions_count")]
     pub random_questions_count: Option<i32>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_scored_question")]
     pub is_scored_question: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_numerical_box")]
-    pub answer_numerical_box: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_date")]
-    pub answer_date: Option<NaiveDate>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_datetime")]
-    pub answer_datetime: Option<DateTime<Utc>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_numerical_box")]
+    pub answer_numerical_box: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_date")]
+    pub answer_date: Option<Option<NaiveDate>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_datetime")]
+    pub answer_datetime: Option<Option<DateTime<Utc>>>,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "answer_score")]
     pub answer_score: Option<f64>,
@@ -311,25 +328,25 @@ pub struct PatchQuestionDto {
     #[cfg_attr(feature = "openapi", schema(example = 42))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "scale_max")]
     pub scale_max: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "scale_min_label")]
-    pub scale_min_label: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "scale_mid_label")]
-    pub scale_mid_label: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "scale_max_label")]
-    pub scale_max_label: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "scale_min_label")]
+    pub scale_min_label: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "scale_mid_label")]
+    pub scale_mid_label: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "scale_max_label")]
+    pub scale_max_label: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_time_limited")]
     pub is_time_limited: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "time_limit")]
-    pub time_limit: Option<i32>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "time_limit")]
+    pub time_limit: Option<Option<i32>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_time_customized")]
     pub is_time_customized: Option<bool>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "comments_allowed")]
     pub comments_allowed: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "comments_message")]
-    pub comments_message: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "comments_message")]
+    pub comments_message: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "comment_count_as_answer")]
     pub comment_count_as_answer: Option<bool>,
@@ -345,27 +362,27 @@ pub struct PatchQuestionDto {
     #[cfg_attr(feature = "openapi", schema(example = 42))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "validation_length_max")]
     pub validation_length_max: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_min_float_value")]
-    pub validation_min_float_value: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_max_float_value")]
-    pub validation_max_float_value: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_min_date")]
-    pub validation_min_date: Option<NaiveDate>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_max_date")]
-    pub validation_max_date: Option<NaiveDate>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_min_datetime")]
-    pub validation_min_datetime: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_max_datetime")]
-    pub validation_max_datetime: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "validation_error_msg")]
-    pub validation_error_msg: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "constr_error_msg")]
-    pub constr_error_msg: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_min_float_value")]
+    pub validation_min_float_value: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_max_float_value")]
+    pub validation_max_float_value: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_min_date")]
+    pub validation_min_date: Option<Option<NaiveDate>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_max_date")]
+    pub validation_max_date: Option<Option<NaiveDate>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_min_datetime")]
+    pub validation_min_datetime: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_max_datetime")]
+    pub validation_max_datetime: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "validation_error_msg")]
+    pub validation_error_msg: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "constr_error_msg")]
+    pub constr_error_msg: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "constr_mandatory")]
     pub constr_mandatory: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "page_id")]
-    pub page_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "page_id")]
+    pub page_id: Option<Option<Uuid>>,
 }
 
 impl PatchQuestionDto {
@@ -737,12 +754,4 @@ impl backbone_core::ApplyUpdateDto<UpdateQuestionDto> for Question {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to Question here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

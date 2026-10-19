@@ -43,6 +43,7 @@ pub struct CreateUserInputLineDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "matrix_row_id")]
     pub matrix_row_id: Option<Uuid>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
+    #[serde(default)]
     pub skipped: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "answer_type")]
     pub answer_type: Option<SurveyAnswerType>,
@@ -65,8 +66,12 @@ pub struct CreateUserInputLineDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "speed_seconds")]
     pub speed_seconds: Option<i32>,
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
-    #[serde(alias = "answered_at")]
+    #[serde(default = "default_create_user_input_line_answered_at", alias = "answered_at")]
     pub answered_at: DateTime<Utc>,
+}
+
+fn default_create_user_input_line_answered_at() -> DateTime<Utc> {
+    Utc::now()
 }
 
 // =============================================================================
@@ -142,33 +147,33 @@ pub struct PatchUserInputLineDto {
     #[cfg_attr(feature = "openapi", schema(example = "550e8400-e29b-41d4-a716-446655440000"))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "question_id")]
     pub question_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "suggested_answer_id")]
-    pub suggested_answer_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "matrix_row_id")]
-    pub matrix_row_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "suggested_answer_id")]
+    pub suggested_answer_id: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "matrix_row_id")]
+    pub matrix_row_id: Option<Option<Uuid>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skipped: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_type")]
-    pub answer_type: Option<SurveyAnswerType>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_char_box")]
-    pub value_char_box: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_text_box")]
-    pub value_text_box: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_numerical_box")]
-    pub value_numerical_box: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_scale")]
-    pub value_scale: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_date")]
-    pub value_date: Option<NaiveDate>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_datetime")]
-    pub value_datetime: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_score")]
-    pub answer_score: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "answer_is_correct")]
-    pub answer_is_correct: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "speed_seconds")]
-    pub speed_seconds: Option<i32>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_type")]
+    pub answer_type: Option<Option<SurveyAnswerType>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_char_box")]
+    pub value_char_box: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_text_box")]
+    pub value_text_box: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_numerical_box")]
+    pub value_numerical_box: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_scale")]
+    pub value_scale: Option<Option<i32>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_date")]
+    pub value_date: Option<Option<NaiveDate>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_datetime")]
+    pub value_datetime: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_score")]
+    pub answer_score: Option<Option<f64>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "answer_is_correct")]
+    pub answer_is_correct: Option<Option<bool>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "speed_seconds")]
+    pub speed_seconds: Option<Option<i32>>,
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "answered_at")]
     pub answered_at: Option<DateTime<Utc>>,
@@ -403,12 +408,4 @@ impl backbone_core::ApplyUpdateDto<UpdateUserInputLineDto> for UserInputLine {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to UserInputLine here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

@@ -33,6 +33,7 @@ pub struct CreateQuestionAnswerDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "matrix_question_id")]
     pub matrix_question_id: Option<Uuid>,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
+    #[serde(default = "default_create_question_answer_sequence")]
     pub sequence: i32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
@@ -41,11 +42,15 @@ pub struct CreateQuestionAnswerDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "value_image_filename")]
     pub value_image_filename: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_correct")]
+    #[serde(default, alias = "is_correct")]
     pub is_correct: bool,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "answer_score")]
+    #[serde(default, alias = "answer_score")]
     pub answer_score: f64,
+}
+
+fn default_create_question_answer_sequence() -> i32 {
+    10
 }
 
 // =============================================================================
@@ -92,19 +97,19 @@ pub struct UpdateQuestionAnswerDto {
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PatchQuestionAnswerDto {
-    #[serde(skip_serializing_if = "Option::is_none", alias = "question_id")]
-    pub question_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "matrix_question_id")]
-    pub matrix_question_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "question_id")]
+    pub question_id: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "matrix_question_id")]
+    pub matrix_question_id: Option<Option<Uuid>>,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sequence: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_image")]
-    pub value_image: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "value_image_filename")]
-    pub value_image_filename: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub value: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_image")]
+    pub value_image: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "value_image_filename")]
+    pub value_image_filename: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_correct")]
     pub is_correct: Option<bool>,
@@ -295,12 +300,4 @@ impl backbone_core::ApplyUpdateDto<UpdateQuestionAnswerDto> for QuestionAnswer {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to QuestionAnswer here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

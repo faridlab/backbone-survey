@@ -226,11 +226,3 @@ impl backbone_core::ApplyUpdateDto<UpdateSurveySurveyLangDto> for SurveySurveyLa
     }
 }
 
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to SurveySurveyLang here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
-

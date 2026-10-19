@@ -36,7 +36,7 @@ use crate::domain::entity::SurveySurveyType;
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CreateSurveyDto {
-    #[serde(alias = "survey_type")]
+    #[serde(default = "default_create_survey_survey_type", alias = "survey_type")]
     pub survey_type: SurveySurveyType,
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     pub title: String,
@@ -47,51 +47,53 @@ pub struct CreateSurveyDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "background_image")]
     pub background_image: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
+    #[serde(default = "default_create_survey_active")]
     pub active: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "user_id")]
     pub user_id: Option<Uuid>,
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(alias = "access_token")]
     pub access_token: String,
-    #[serde(alias = "questions_layout")]
+    #[serde(default = "default_create_survey_questions_layout", alias = "questions_layout")]
     pub questions_layout: SurveyQuestionsLayout,
-    #[serde(alias = "questions_selection")]
+    #[serde(default = "default_create_survey_questions_selection", alias = "questions_selection")]
     pub questions_selection: SurveyQuestionsSelection,
-    #[serde(alias = "progression_mode")]
+    #[serde(default = "default_create_survey_progression_mode", alias = "progression_mode")]
     pub progression_mode: SurveyProgressionMode,
-    #[serde(alias = "access_mode")]
+    #[serde(default = "default_create_survey_access_mode", alias = "access_mode")]
     pub access_mode: SurveyAccessMode,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "users_login_required")]
+    #[serde(default, alias = "users_login_required")]
     pub users_login_required: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "users_can_go_back")]
+    #[serde(default, alias = "users_can_go_back")]
     pub users_can_go_back: bool,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_attempts_limited")]
+    #[serde(default, alias = "is_attempts_limited")]
     pub is_attempts_limited: bool,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
-    #[serde(alias = "attempts_limit")]
+    #[serde(default = "default_create_survey_attempts_limit", alias = "attempts_limit")]
     pub attempts_limit: i32,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_time_limited")]
+    #[serde(default, alias = "is_time_limited")]
     pub is_time_limited: bool,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "time_limit")]
+    #[serde(default = "default_create_survey_time_limit", alias = "time_limit")]
     pub time_limit: f64,
-    #[serde(alias = "scoring_type")]
+    #[serde(default = "default_create_survey_scoring_type", alias = "scoring_type")]
     pub scoring_type: SurveyScoringType,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "scoring_success_min")]
+    #[serde(default = "default_create_survey_scoring_success_min", alias = "scoring_success_min")]
     pub scoring_success_min: f64,
     #[cfg_attr(feature = "openapi", schema(example = true))]
+    #[serde(default)]
     pub certification: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "certification_mail_template_id")]
     pub certification_mail_template_id: Option<Uuid>,
-    #[serde(alias = "certification_report_layout")]
+    #[serde(default = "default_create_survey_certification_report_layout", alias = "certification_report_layout")]
     pub certification_report_layout: SurveyReportLayout,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "certification_give_badge")]
+    #[serde(default, alias = "certification_give_badge")]
     pub certification_give_badge: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "certification_badge_key")]
     pub certification_badge_key: Option<String>,
@@ -104,10 +106,54 @@ pub struct CreateSurveyDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "session_question_start_time")]
     pub session_question_start_time: Option<DateTime<Utc>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "session_speed_rating")]
+    #[serde(default, alias = "session_speed_rating")]
     pub session_speed_rating: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "session_speed_rating_time_limit")]
     pub session_speed_rating_time_limit: Option<i32>,
+}
+
+fn default_create_survey_survey_type() -> SurveySurveyType {
+    SurveySurveyType::Custom
+}
+
+fn default_create_survey_active() -> bool {
+    true
+}
+
+fn default_create_survey_questions_layout() -> SurveyQuestionsLayout {
+    SurveyQuestionsLayout::PagePerQuestion
+}
+
+fn default_create_survey_questions_selection() -> SurveyQuestionsSelection {
+    SurveyQuestionsSelection::All
+}
+
+fn default_create_survey_progression_mode() -> SurveyProgressionMode {
+    SurveyProgressionMode::Percent
+}
+
+fn default_create_survey_access_mode() -> SurveyAccessMode {
+    SurveyAccessMode::Public
+}
+
+fn default_create_survey_attempts_limit() -> i32 {
+    1
+}
+
+fn default_create_survey_time_limit() -> f64 {
+    10.0
+}
+
+fn default_create_survey_scoring_type() -> SurveyScoringType {
+    SurveyScoringType::NoScoring
+}
+
+fn default_create_survey_scoring_success_min() -> f64 {
+    80.0
+}
+
+fn default_create_survey_certification_report_layout() -> SurveyReportLayout {
+    SurveyReportLayout::ModernPurple
 }
 
 // =============================================================================
@@ -215,17 +261,17 @@ pub struct PatchSurveyDto {
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "description_done")]
-    pub description_done: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "background_image")]
-    pub background_image: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub description: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "description_done")]
+    pub description_done: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "background_image")]
+    pub background_image: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub active: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "user_id")]
-    pub user_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "user_id")]
+    pub user_id: Option<Option<Uuid>>,
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "access_token")]
     pub access_token: Option<String>,
@@ -263,30 +309,30 @@ pub struct PatchSurveyDto {
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub certification: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "certification_mail_template_id")]
-    pub certification_mail_template_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "certification_mail_template_id")]
+    pub certification_mail_template_id: Option<Option<Uuid>>,
     #[serde(skip_serializing_if = "Option::is_none", alias = "certification_report_layout")]
     pub certification_report_layout: Option<SurveyReportLayout>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "certification_give_badge")]
     pub certification_give_badge: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "certification_badge_key")]
-    pub certification_badge_key: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_state")]
-    pub session_state: Option<SurveySessionState>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_code")]
-    pub session_code: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_question_id")]
-    pub session_question_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_start_time")]
-    pub session_start_time: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_question_start_time")]
-    pub session_question_start_time: Option<DateTime<Utc>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "certification_badge_key")]
+    pub certification_badge_key: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_state")]
+    pub session_state: Option<Option<SurveySessionState>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_code")]
+    pub session_code: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_question_id")]
+    pub session_question_id: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_start_time")]
+    pub session_start_time: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_question_start_time")]
+    pub session_question_start_time: Option<Option<DateTime<Utc>>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "session_speed_rating")]
     pub session_speed_rating: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "session_speed_rating_time_limit")]
-    pub session_speed_rating_time_limit: Option<i32>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "session_speed_rating_time_limit")]
+    pub session_speed_rating_time_limit: Option<Option<i32>>,
 }
 
 impl PatchSurveyDto {
@@ -601,12 +647,4 @@ impl backbone_core::ApplyUpdateDto<UpdateSurveyDto> for Survey {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to Survey here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

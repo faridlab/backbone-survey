@@ -226,11 +226,3 @@ impl backbone_core::ApplyUpdateDto<UpdateSurveyUserInputPredefinedQuestionDto> f
     }
 }
 
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to SurveyUserInputPredefinedQuestion here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
-

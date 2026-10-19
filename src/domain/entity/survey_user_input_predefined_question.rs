@@ -156,6 +156,13 @@ impl super::Entity for SurveyUserInputPredefinedQuestion {
 }
 
 impl backbone_core::PersistentEntity for SurveyUserInputPredefinedQuestion {
+    fn references() -> &'static [backbone_core::Reference] {
+        const REFERENCES: &[backbone_core::Reference] = &[
+            backbone_core::Reference::new("user_input_id", "survey.survey_user_inputs", "id"),
+            backbone_core::Reference::new("question_id", "survey.survey_questions", "id"),
+        ];
+        REFERENCES
+    }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }

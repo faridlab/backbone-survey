@@ -156,6 +156,13 @@ impl super::Entity for SurveyQuestionTriggeringAnswer {
 }
 
 impl backbone_core::PersistentEntity for SurveyQuestionTriggeringAnswer {
+    fn references() -> &'static [backbone_core::Reference] {
+        const REFERENCES: &[backbone_core::Reference] = &[
+            backbone_core::Reference::new("question_id", "survey.survey_questions", "id"),
+            backbone_core::Reference::new("suggested_answer_id", "survey.survey_question_answers", "id"),
+        ];
+        REFERENCES
+    }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }

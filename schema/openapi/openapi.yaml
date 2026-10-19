@@ -1151,30 +1151,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - Surveys
-      summary: Create Survey
-      description: Create a new Survey
-      operationId: createSurvey
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateSurveyRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Survey'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/survey/surveys/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -1194,181 +1170,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - Surveys
-      summary: Update Survey (full)
-      operationId: updateSurvey
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateSurveyRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Survey'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - Surveys
-      summary: Update Survey (partial)
-      operationId: patchSurvey
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchSurveyRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Survey'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Surveys
-      summary: Delete Survey (soft)
-      operationId: deleteSurvey
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/surveys/bulk:
-    post:
-      tags:
-        - Surveys
-      summary: Bulk create Surveys
-      operationId: bulkCreateSurveys
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreateSurveyRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Survey'
-    put:
-      tags:
-        - Surveys
-      summary: Bulk update Surveys (full, atomic)
-      operationId: bulkUpdateSurveys
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdateSurveyRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SurveyBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - Surveys
-      summary: Bulk partial-update Surveys (atomic)
-      operationId: bulkPatchSurveys
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SurveyBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/surveys/upsert:
-    post:
-      tags:
-        - Surveys
-      summary: Upsert Survey
-      operationId: upsertSurvey
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateSurveyRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Survey'
-
   /api/v1/survey/surveys/trash:
     get:
       tags:
@@ -1385,115 +1186,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SurveyList'
-
-  /api/v1/survey/surveys/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - Surveys
-      summary: Restore deleted Survey
-      operationId: restoreSurvey
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Survey'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/surveys/empty:
-    delete:
-      tags:
-        - Surveys
-      summary: Empty trash for Surveys
-      operationId: emptyTrashSurveys
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/survey/surveys/delete/bulk:
-    post:
-      tags:
-        - Surveys
-      summary: Bulk soft-delete Surveys by ids (atomic)
-      operationId: bulkDeleteSurveys
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/surveys/restore/bulk:
-    post:
-      tags:
-        - Surveys
-      summary: Bulk restore Surveys by ids (atomic)
-      operationId: bulkRestoreSurveys
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SurveyBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/surveys/restore/all:
-    post:
-      tags:
-        - Surveys
-      summary: Restore all soft-deleted Surveys
-      operationId: restoreAllSurveys
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/survey/surveys/trash/bulk:
-    delete:
-      tags:
-        - Surveys
-      summary: Bulk permanently-delete Surveys from trash by ids (atomic)
-      operationId: bulkPermanentDeleteSurveys
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/survey/survey_survey_restrict_users:
     get:
@@ -2249,30 +1941,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - UserInputs
-      summary: Create UserInput
-      description: Create a new UserInput
-      operationId: createUserInput
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateUserInputRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInput'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/survey/user_inputs/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -2292,181 +1960,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - UserInputs
-      summary: Update UserInput (full)
-      operationId: updateUserInput
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateUserInputRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInput'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - UserInputs
-      summary: Update UserInput (partial)
-      operationId: patchUserInput
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchUserInputRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInput'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - UserInputs
-      summary: Delete UserInput (soft)
-      operationId: deleteUserInput
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/user_inputs/bulk:
-    post:
-      tags:
-        - UserInputs
-      summary: Bulk create UserInputs
-      operationId: bulkCreateUserInputs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreateUserInputRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserInput'
-    put:
-      tags:
-        - UserInputs
-      summary: Bulk update UserInputs (full, atomic)
-      operationId: bulkUpdateUserInputs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdateUserInputRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - UserInputs
-      summary: Bulk partial-update UserInputs (atomic)
-      operationId: bulkPatchUserInputs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_inputs/upsert:
-    post:
-      tags:
-        - UserInputs
-      summary: Upsert UserInput
-      operationId: upsertUserInput
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateUserInputRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInput'
-
   /api/v1/survey/user_inputs/trash:
     get:
       tags:
@@ -2483,115 +1976,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserInputList'
-
-  /api/v1/survey/user_inputs/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - UserInputs
-      summary: Restore deleted UserInput
-      operationId: restoreUserInput
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInput'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/user_inputs/empty:
-    delete:
-      tags:
-        - UserInputs
-      summary: Empty trash for UserInputs
-      operationId: emptyTrashUserInputs
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/survey/user_inputs/delete/bulk:
-    post:
-      tags:
-        - UserInputs
-      summary: Bulk soft-delete UserInputs by ids (atomic)
-      operationId: bulkDeleteUserInputs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_inputs/restore/bulk:
-    post:
-      tags:
-        - UserInputs
-      summary: Bulk restore UserInputs by ids (atomic)
-      operationId: bulkRestoreUserInputs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_inputs/restore/all:
-    post:
-      tags:
-        - UserInputs
-      summary: Restore all soft-deleted UserInputs
-      operationId: restoreAllUserInputs
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/survey/user_inputs/trash/bulk:
-    delete:
-      tags:
-        - UserInputs
-      summary: Bulk permanently-delete UserInputs from trash by ids (atomic)
-      operationId: bulkPermanentDeleteUserInputs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/survey/user_input_lines:
     get:
@@ -2615,30 +1999,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - UserInputLines
-      summary: Create UserInputLine
-      description: Create a new UserInputLine
-      operationId: createUserInputLine
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateUserInputLineRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLine'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/survey/user_input_lines/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -2658,181 +2018,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - UserInputLines
-      summary: Update UserInputLine (full)
-      operationId: updateUserInputLine
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateUserInputLineRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLine'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - UserInputLines
-      summary: Update UserInputLine (partial)
-      operationId: patchUserInputLine
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchUserInputLineRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLine'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - UserInputLines
-      summary: Delete UserInputLine (soft)
-      operationId: deleteUserInputLine
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/user_input_lines/bulk:
-    post:
-      tags:
-        - UserInputLines
-      summary: Bulk create UserInputLines
-      operationId: bulkCreateUserInputLines
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreateUserInputLineRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserInputLine'
-    put:
-      tags:
-        - UserInputLines
-      summary: Bulk update UserInputLines (full, atomic)
-      operationId: bulkUpdateUserInputLines
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdateUserInputLineRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLineBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - UserInputLines
-      summary: Bulk partial-update UserInputLines (atomic)
-      operationId: bulkPatchUserInputLines
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLineBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_input_lines/upsert:
-    post:
-      tags:
-        - UserInputLines
-      summary: Upsert UserInputLine
-      operationId: upsertUserInputLine
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateUserInputLineRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLine'
-
   /api/v1/survey/user_input_lines/trash:
     get:
       tags:
@@ -2849,115 +2034,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserInputLineList'
-
-  /api/v1/survey/user_input_lines/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - UserInputLines
-      summary: Restore deleted UserInputLine
-      operationId: restoreUserInputLine
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLine'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/survey/user_input_lines/empty:
-    delete:
-      tags:
-        - UserInputLines
-      summary: Empty trash for UserInputLines
-      operationId: emptyTrashUserInputLines
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/survey/user_input_lines/delete/bulk:
-    post:
-      tags:
-        - UserInputLines
-      summary: Bulk soft-delete UserInputLines by ids (atomic)
-      operationId: bulkDeleteUserInputLines
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_input_lines/restore/bulk:
-    post:
-      tags:
-        - UserInputLines
-      summary: Bulk restore UserInputLines by ids (atomic)
-      operationId: bulkRestoreUserInputLines
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserInputLineBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/survey/user_input_lines/restore/all:
-    post:
-      tags:
-        - UserInputLines
-      summary: Restore all soft-deleted UserInputLines
-      operationId: restoreAllUserInputLines
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/survey/user_input_lines/trash/bulk:
-    delete:
-      tags:
-        - UserInputLines
-      summary: Bulk permanently-delete UserInputLines from trash by ids (atomic)
-      operationId: bulkPermanentDeleteUserInputLines
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/survey/survey_user_input_predefined_questions:
     get:
@@ -3502,27 +2578,7 @@ components:
       type: object
       required:
         - survey_id
-        - sequence
-        - is_page
         - title
-        - random_questions_count
-        - is_scored_question
-        - answer_score
-        - save_as_email
-        - save_as_nickname
-        - matrix_subtype
-        - scale_min
-        - scale_max
-        - is_time_limited
-        - is_time_customized
-        - comments_allowed
-        - comment_count_as_answer
-        - validation_required
-        - validation_email
-        - validation_length_min
-        - validation_length_max
-        - constr_mandatory
-        - metadata
       properties:
         survey_id:
           type: string
@@ -3649,8 +2705,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateQuestionRequest:
       type: object
@@ -3676,7 +2730,6 @@ components:
         - validation_length_min
         - validation_length_max
         - constr_mandatory
-        - metadata
       properties:
         survey_id:
           type: string
@@ -3803,8 +2856,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchQuestionRequest:
       type: object
@@ -3934,8 +2985,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     QuestionList:
       type: object
@@ -4002,11 +3051,6 @@ components:
 
     CreateQuestionAnswerRequest:
       type: object
-      required:
-        - sequence
-        - is_correct
-        - answer_score
-        - metadata
       properties:
         question_id:
           nullable: true
@@ -4033,8 +3077,6 @@ components:
         answer_score:
           type: number
           format: float
-        metadata:
-          type: object
 
     UpdateQuestionAnswerRequest:
       type: object
@@ -4042,7 +3084,6 @@ components:
         - sequence
         - is_correct
         - answer_score
-        - metadata
       properties:
         question_id:
           nullable: true
@@ -4069,8 +3110,6 @@ components:
         answer_score:
           type: number
           format: float
-        metadata:
-          type: object
 
     PatchQuestionAnswerRequest:
       type: object
@@ -4100,8 +3139,6 @@ components:
         answer_score:
           type: number
           format: float
-        metadata:
-          type: object
 
     QuestionAnswerList:
       type: object
@@ -4151,7 +3188,6 @@ components:
       required:
         - question_id
         - suggested_answer_id
-        - metadata
       properties:
         question_id:
           type: string
@@ -4159,15 +3195,12 @@ components:
         suggested_answer_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateSurveyQuestionTriggeringAnswerRequest:
       type: object
       required:
         - question_id
         - suggested_answer_id
-        - metadata
       properties:
         question_id:
           type: string
@@ -4175,8 +3208,6 @@ components:
         suggested_answer_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchSurveyQuestionTriggeringAnswerRequest:
       type: object
@@ -4187,8 +3218,6 @@ components:
         suggested_answer_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     SurveyQuestionTriggeringAnswerList:
       type: object
@@ -4336,27 +3365,8 @@ components:
     CreateSurveyRequest:
       type: object
       required:
-        - survey_type
         - title
-        - active
         - access_token
-        - questions_layout
-        - questions_selection
-        - progression_mode
-        - access_mode
-        - users_login_required
-        - users_can_go_back
-        - is_attempts_limited
-        - attempts_limit
-        - is_time_limited
-        - time_limit
-        - scoring_type
-        - scoring_success_min
-        - certification
-        - certification_report_layout
-        - certification_give_badge
-        - session_speed_rating
-        - metadata
       properties:
         survey_type:
           type: string
@@ -4421,9 +3431,6 @@ components:
           nullable: true
           type: string
           maxLength: 120
-        session_state:
-          nullable: true
-          type: string
         session_code:
           nullable: true
           type: string
@@ -4446,8 +3453,6 @@ components:
           nullable: true
           type: integer
           format: int32
-        metadata:
-          type: object
 
     UpdateSurveyRequest:
       type: object
@@ -4472,7 +3477,6 @@ components:
         - certification_report_layout
         - certification_give_badge
         - session_speed_rating
-        - metadata
       properties:
         survey_type:
           type: string
@@ -4562,8 +3566,6 @@ components:
           nullable: true
           type: integer
           format: int32
-        metadata:
-          type: object
 
     PatchSurveyRequest:
       type: object
@@ -4656,8 +3658,6 @@ components:
           nullable: true
           type: integer
           format: int32
-        metadata:
-          type: object
 
     SurveyList:
       type: object
@@ -4707,7 +3707,6 @@ components:
       required:
         - survey_id
         - user_id
-        - metadata
       properties:
         survey_id:
           type: string
@@ -4715,15 +3714,12 @@ components:
         user_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateSurveySurveyRestrictUserRequest:
       type: object
       required:
         - survey_id
         - user_id
-        - metadata
       properties:
         survey_id:
           type: string
@@ -4731,8 +3727,6 @@ components:
         user_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchSurveySurveyRestrictUserRequest:
       type: object
@@ -4743,8 +3737,6 @@ components:
         user_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     SurveySurveyRestrictUserList:
       type: object
@@ -4794,7 +3786,6 @@ components:
       required:
         - survey_id
         - lang_id
-        - metadata
       properties:
         survey_id:
           type: string
@@ -4802,15 +3793,12 @@ components:
         lang_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateSurveySurveyLangRequest:
       type: object
       required:
         - survey_id
         - lang_id
-        - metadata
       properties:
         survey_id:
           type: string
@@ -4818,8 +3806,6 @@ components:
         lang_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchSurveySurveyLangRequest:
       type: object
@@ -4830,8 +3816,6 @@ components:
         lang_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     SurveySurveyLangList:
       type: object
@@ -4946,13 +3930,6 @@ components:
         - survey_id
         - token_nonce
         - token_expires_at
-        - test_entry
-        - state
-        - is_session_answer
-        - scoring_percentage
-        - scoring_total
-        - scoring_success
-        - metadata
       properties:
         survey_id:
           type: string
@@ -4989,8 +3966,6 @@ components:
           maxLength: 120
         test_entry:
           type: boolean
-        state:
-          type: string
         start_datetime:
           nullable: true
           type: string
@@ -5017,14 +3992,11 @@ components:
           format: float
         scoring_success:
           type: boolean
-        metadata:
-          type: object
 
     UpdateUserInputRequest:
       type: object
       required:
         - survey_id
-        - token_nonce
         - token_expires_at
         - test_entry
         - state
@@ -5032,14 +4004,10 @@ components:
         - scoring_percentage
         - scoring_total
         - scoring_success
-        - metadata
       properties:
         survey_id:
           type: string
           format: uuid
-        token_nonce:
-          type: string
-          maxLength: 64
         token_expires_at:
           type: string
           format: date-time
@@ -5097,8 +4065,6 @@ components:
           format: float
         scoring_success:
           type: boolean
-        metadata:
-          type: object
 
     PatchUserInputRequest:
       type: object
@@ -5106,9 +4072,6 @@ components:
         survey_id:
           type: string
           format: uuid
-        token_nonce:
-          type: string
-          maxLength: 64
         token_expires_at:
           type: string
           format: date-time
@@ -5166,8 +4129,6 @@ components:
           format: float
         scoring_success:
           type: boolean
-        metadata:
-          type: object
 
     UserInputList:
       type: object
@@ -5273,9 +4234,6 @@ components:
         - user_input_id
         - survey_id
         - question_id
-        - skipped
-        - answered_at
-        - metadata
       properties:
         user_input_id:
           type: string
@@ -5335,8 +4293,6 @@ components:
         answered_at:
           type: string
           format: date-time
-        metadata:
-          type: object
 
     UpdateUserInputLineRequest:
       type: object
@@ -5346,7 +4302,6 @@ components:
         - question_id
         - skipped
         - answered_at
-        - metadata
       properties:
         user_input_id:
           type: string
@@ -5406,8 +4361,6 @@ components:
         answered_at:
           type: string
           format: date-time
-        metadata:
-          type: object
 
     PatchUserInputLineRequest:
       type: object
@@ -5470,8 +4423,6 @@ components:
         answered_at:
           type: string
           format: date-time
-        metadata:
-          type: object
 
     UserInputLineList:
       type: object
@@ -5521,7 +4472,6 @@ components:
       required:
         - user_input_id
         - question_id
-        - metadata
       properties:
         user_input_id:
           type: string
@@ -5529,15 +4479,12 @@ components:
         question_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateSurveyUserInputPredefinedQuestionRequest:
       type: object
       required:
         - user_input_id
         - question_id
-        - metadata
       properties:
         user_input_id:
           type: string
@@ -5545,8 +4492,6 @@ components:
         question_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchSurveyUserInputPredefinedQuestionRequest:
       type: object
@@ -5557,8 +4502,6 @@ components:
         question_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     SurveyUserInputPredefinedQuestionList:
       type: object

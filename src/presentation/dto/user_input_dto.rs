@@ -51,7 +51,7 @@ pub struct CreateUserInputDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "wire_identity_key")]
     pub wire_identity_key: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "test_entry")]
+    #[serde(default, alias = "test_entry")]
     pub test_entry: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "start_datetime")]
     pub start_datetime: Option<DateTime<Utc>>,
@@ -60,18 +60,18 @@ pub struct CreateUserInputDto {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deadline: Option<DateTime<Utc>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_session_answer")]
+    #[serde(default, alias = "is_session_answer")]
     pub is_session_answer: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "last_displayed_page_id")]
     pub last_displayed_page_id: Option<Uuid>,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "scoring_percentage")]
+    #[serde(default, alias = "scoring_percentage")]
     pub scoring_percentage: f64,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
-    #[serde(alias = "scoring_total")]
+    #[serde(default, alias = "scoring_total")]
     pub scoring_total: f64,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "scoring_success")]
+    #[serde(default, alias = "scoring_success")]
     pub scoring_success: bool,
 }
 
@@ -149,34 +149,34 @@ pub struct PatchUserInputDto {
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "token_expires_at")]
     pub token_expires_at: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "invite_token")]
-    pub invite_token: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "partner_id")]
-    pub partner_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub email: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub nickname: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "user_id")]
-    pub user_id: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "wire_identity_key")]
-    pub wire_identity_key: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "invite_token")]
+    pub invite_token: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "partner_id")]
+    pub partner_id: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub email: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub nickname: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "user_id")]
+    pub user_id: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "wire_identity_key")]
+    pub wire_identity_key: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "test_entry")]
     pub test_entry: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<SurveyInputState>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "start_datetime")]
-    pub start_datetime: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "end_datetime")]
-    pub end_datetime: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub deadline: Option<DateTime<Utc>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "start_datetime")]
+    pub start_datetime: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "end_datetime")]
+    pub end_datetime: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub deadline: Option<Option<DateTime<Utc>>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_session_answer")]
     pub is_session_answer: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "last_displayed_page_id")]
-    pub last_displayed_page_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "last_displayed_page_id")]
+    pub last_displayed_page_id: Option<Option<Uuid>>,
     #[cfg_attr(feature = "openapi", schema(example = 3.14))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "scoring_percentage")]
     pub scoring_percentage: Option<f64>,
@@ -429,12 +429,4 @@ impl backbone_core::ApplyUpdateDto<UpdateUserInputDto> for UserInput {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to UserInput here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

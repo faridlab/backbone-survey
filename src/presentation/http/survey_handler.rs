@@ -81,6 +81,13 @@ impl axum::response::IntoResponse for SurveyError {
 // Route Configuration
 // =============================================================================
 
+/// The permissions this entity's generic routes require: `survey:<action>` for `read`, `create`,
+/// `update`, `delete`, `restore` and `purge`, with any rename the schema's `requires:` declares.
+pub fn survey_permissions() -> backbone_core::http::CrudPermissions {
+    backbone_core::http::CrudPermissions::new("survey")
+        .in_module("survey")
+}
+
 /// Create Axum router with all 16 Backbone endpoints for Survey.
 ///
 /// # Routes
@@ -110,21 +117,23 @@ impl axum::response::IntoResponse for SurveyError {
 /// let router = create_survey_routes(service);
 /// ```
 pub fn create_survey_routes(service: Arc<SurveyService>) -> Router {
-    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::routes(
+    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::routes_guarded(
         service,
         "/surveys",
+        survey_permissions(),
     )
 }
 
 /// Create Axum router with only the read (GET) endpoints for Survey.
 ///
-/// Safe for public, unauthenticated exposure (e.g., reference data).
+/// Each route requires the entity's `read` permission, so it needs an authenticated caller.
 /// Mutations must be served separately via `create_survey_write_routes`,
 /// typically wrapped in an auth middleware layer.
 pub fn create_survey_read_routes(service: Arc<SurveyService>) -> Router {
-    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::read_routes(
+    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::read_routes_guarded(
         service,
         "/surveys",
+        survey_permissions(),
     )
 }
 
@@ -140,9 +149,10 @@ pub fn create_survey_read_routes(service: Arc<SurveyService>) -> Router {
 /// service (e.g. a command router over its domain engine), serve THAT instead
 /// for any mutation that must respect domain rules.
 pub fn create_survey_write_routes(service: Arc<SurveyService>) -> Router {
-    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::write_routes(
+    BackboneCrudHandler::<SurveyService, Survey, CreateSurveyDto, UpdateSurveyDto, SurveyResponseDto>::write_routes_guarded(
         service,
         "/surveys",
+        survey_permissions(),
     )
 }
 
@@ -199,33 +209,26 @@ pub async fn arm_transition(
     axum::extract::State(service): axum::extract::State<Arc<SurveyService>>,
     axum::extract::Path(id): axum::extract::Path<String>,
     auth: Option<axum::Extension<AuthContext>>,
+    waiver: Option<axum::Extension<backbone_auth::PermissionWaiver>>,
 ) -> impl axum::response::IntoResponse {
     use axum::{http::StatusCode, Json};
+
+    // Check permission
+    let Some(axum::Extension(auth)) = auth else {
+        return backbone_core::http::unauthenticated_refusal::<SurveyResponseDto>();
+    };
+    if waiver.is_none() {
+        if let Err(refused) = auth.require_with("survey:arm", &["survey:arm"]) {
+            return backbone_core::http::permission_refusal::<SurveyResponseDto>(&refused);
+        }
+    }
 
     // Get current entity
     let entity = match service.get_by_id(&id).await {
         Ok(Some(e)) => e,
         Ok(None) => return (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => return backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     };
-
-    // Check permission
-    let Some(axum::Extension(auth)) = auth else {
-        return (StatusCode::UNAUTHORIZED, Json(ApiResponse::<SurveyResponseDto>::error("A transition needs an authenticated caller")));
-    };
-    {
-        let allowed_roles = SurveySessionStateTransition::Arm.allowed_roles();
-        let granted = |required: &str| auth.permissions.iter().any(|p| {
-            let (have, want): (Vec<&str>, Vec<&str>) = (p.split(':').collect(), required.split(':').collect());
-            have.iter().enumerate().all(|(i, h)| *h == "*" || want.get(i) == Some(h))
-                && (have.len() == want.len() || (have.len() < want.len() && have.last() == Some(&"*")))
-        });
-        let has_specific_perm = granted("survey:transition:arm");
-        let _ = &allowed_roles;
-        if !has_specific_perm {
-            return (StatusCode::FORBIDDEN, Json(ApiResponse::<SurveyResponseDto>::error("arm needs survey:transition:arm")));
-        }
-    }
 
     // Create state machine from entity's actual status and validate transition
     let current_state: Option<SurveySessionStateState> = match &entity.session_state {
@@ -237,7 +240,11 @@ pub async fn arm_transition(
     };
     let sm = SurveySessionStateStateMachine::from_opt_state(current_state);
     if !sm.can_transition(SurveySessionStateTransition::Arm) {
-        return (StatusCode::BAD_REQUEST, Json(ApiResponse::<SurveyResponseDto>::error("Transition not allowed from current state")));
+        let refusal = backbone_core::service::ServiceError::Violations(vec![backbone_core::Violation::new("session_state", "transition_not_allowed", "arm is not allowed from the current state")
+            .with_param("transition", "arm")
+            .with_param("from", serde_json::to_value(&entity.session_state).unwrap_or_default())
+            .with_param("to", "ready")]);
+        return backbone_core::http::service_error_response::<SurveyResponseDto>(&refusal);
     }
 
     // Apply transition via partial update
@@ -250,7 +257,7 @@ pub async fn arm_transition(
             (StatusCode::OK, Json(ApiResponse::ok(response)))
         }
         Ok(None) => (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     }
 }
 
@@ -261,33 +268,26 @@ pub async fn start_transition(
     axum::extract::State(service): axum::extract::State<Arc<SurveyService>>,
     axum::extract::Path(id): axum::extract::Path<String>,
     auth: Option<axum::Extension<AuthContext>>,
+    waiver: Option<axum::Extension<backbone_auth::PermissionWaiver>>,
 ) -> impl axum::response::IntoResponse {
     use axum::{http::StatusCode, Json};
+
+    // Check permission
+    let Some(axum::Extension(auth)) = auth else {
+        return backbone_core::http::unauthenticated_refusal::<SurveyResponseDto>();
+    };
+    if waiver.is_none() {
+        if let Err(refused) = auth.require_with("survey:start", &["survey:start"]) {
+            return backbone_core::http::permission_refusal::<SurveyResponseDto>(&refused);
+        }
+    }
 
     // Get current entity
     let entity = match service.get_by_id(&id).await {
         Ok(Some(e)) => e,
         Ok(None) => return (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => return backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     };
-
-    // Check permission
-    let Some(axum::Extension(auth)) = auth else {
-        return (StatusCode::UNAUTHORIZED, Json(ApiResponse::<SurveyResponseDto>::error("A transition needs an authenticated caller")));
-    };
-    {
-        let allowed_roles = SurveySessionStateTransition::Start.allowed_roles();
-        let granted = |required: &str| auth.permissions.iter().any(|p| {
-            let (have, want): (Vec<&str>, Vec<&str>) = (p.split(':').collect(), required.split(':').collect());
-            have.iter().enumerate().all(|(i, h)| *h == "*" || want.get(i) == Some(h))
-                && (have.len() == want.len() || (have.len() < want.len() && have.last() == Some(&"*")))
-        });
-        let has_specific_perm = granted("survey:transition:start");
-        let _ = &allowed_roles;
-        if !has_specific_perm {
-            return (StatusCode::FORBIDDEN, Json(ApiResponse::<SurveyResponseDto>::error("start needs survey:transition:start")));
-        }
-    }
 
     // Create state machine from entity's actual status and validate transition
     let current_state: Option<SurveySessionStateState> = match &entity.session_state {
@@ -299,7 +299,11 @@ pub async fn start_transition(
     };
     let sm = SurveySessionStateStateMachine::from_opt_state(current_state);
     if !sm.can_transition(SurveySessionStateTransition::Start) {
-        return (StatusCode::BAD_REQUEST, Json(ApiResponse::<SurveyResponseDto>::error("Transition not allowed from current state")));
+        let refusal = backbone_core::service::ServiceError::Violations(vec![backbone_core::Violation::new("session_state", "transition_not_allowed", "start is not allowed from the current state")
+            .with_param("transition", "start")
+            .with_param("from", serde_json::to_value(&entity.session_state).unwrap_or_default())
+            .with_param("to", "in_progress")]);
+        return backbone_core::http::service_error_response::<SurveyResponseDto>(&refusal);
     }
 
     // Apply transition via partial update
@@ -312,7 +316,7 @@ pub async fn start_transition(
             (StatusCode::OK, Json(ApiResponse::ok(response)))
         }
         Ok(None) => (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     }
 }
 
@@ -323,33 +327,26 @@ pub async fn end_transition(
     axum::extract::State(service): axum::extract::State<Arc<SurveyService>>,
     axum::extract::Path(id): axum::extract::Path<String>,
     auth: Option<axum::Extension<AuthContext>>,
+    waiver: Option<axum::Extension<backbone_auth::PermissionWaiver>>,
 ) -> impl axum::response::IntoResponse {
     use axum::{http::StatusCode, Json};
+
+    // Check permission
+    let Some(axum::Extension(auth)) = auth else {
+        return backbone_core::http::unauthenticated_refusal::<SurveyResponseDto>();
+    };
+    if waiver.is_none() {
+        if let Err(refused) = auth.require_with("survey:end", &["survey:end"]) {
+            return backbone_core::http::permission_refusal::<SurveyResponseDto>(&refused);
+        }
+    }
 
     // Get current entity
     let entity = match service.get_by_id(&id).await {
         Ok(Some(e)) => e,
         Ok(None) => return (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => return backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     };
-
-    // Check permission
-    let Some(axum::Extension(auth)) = auth else {
-        return (StatusCode::UNAUTHORIZED, Json(ApiResponse::<SurveyResponseDto>::error("A transition needs an authenticated caller")));
-    };
-    {
-        let allowed_roles = SurveySessionStateTransition::End.allowed_roles();
-        let granted = |required: &str| auth.permissions.iter().any(|p| {
-            let (have, want): (Vec<&str>, Vec<&str>) = (p.split(':').collect(), required.split(':').collect());
-            have.iter().enumerate().all(|(i, h)| *h == "*" || want.get(i) == Some(h))
-                && (have.len() == want.len() || (have.len() < want.len() && have.last() == Some(&"*")))
-        });
-        let has_specific_perm = granted("survey:transition:end");
-        let _ = &allowed_roles;
-        if !has_specific_perm {
-            return (StatusCode::FORBIDDEN, Json(ApiResponse::<SurveyResponseDto>::error("end needs survey:transition:end")));
-        }
-    }
 
     // Create state machine from entity's actual status and validate transition
     let current_state: Option<SurveySessionStateState> = match &entity.session_state {
@@ -361,7 +358,11 @@ pub async fn end_transition(
     };
     let sm = SurveySessionStateStateMachine::from_opt_state(current_state);
     if !sm.can_transition(SurveySessionStateTransition::End) {
-        return (StatusCode::BAD_REQUEST, Json(ApiResponse::<SurveyResponseDto>::error("Transition not allowed from current state")));
+        let refusal = backbone_core::service::ServiceError::Violations(vec![backbone_core::Violation::new("session_state", "transition_not_allowed", "end is not allowed from the current state")
+            .with_param("transition", "end")
+            .with_param("from", serde_json::to_value(&entity.session_state).unwrap_or_default())
+            .with_param("to", serde_json::Value::Null)]);
+        return backbone_core::http::service_error_response::<SurveyResponseDto>(&refusal);
     }
 
     // Apply transition via partial update
@@ -374,7 +375,7 @@ pub async fn end_transition(
             (StatusCode::OK, Json(ApiResponse::ok(response)))
         }
         Ok(None) => (StatusCode::NOT_FOUND, Json(ApiResponse::<SurveyResponseDto>::not_found("Survey", &id))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::<SurveyResponseDto>::error(e.to_string()))),
+        Err(e) => backbone_core::http::service_error_response::<SurveyResponseDto>(&e),
     }
 }
 
@@ -387,5 +388,6 @@ pub fn create_survey_transition_routes(service: Arc<SurveyService>) -> Router {
         .route("/surveys/:id/transitions/start", post(start_transition))
         .route("/surveys/:id/transitions/end", post(end_transition))
         .with_state(service)
+        .layer(axum::middleware::from_fn(backbone_core::http::correlation_middleware))
 }
 
